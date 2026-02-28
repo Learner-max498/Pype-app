@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- iOS Specific -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pype">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+    <link rel="apple-touch-startup-image" href="/icons/icon-512x512.png">
+    <meta name="theme-color" content="#00FF00">
+    
+    <title>Pype - Share Files Instantly</title>
+    <style>
+        :root {
+            --primary: #00FF00;
+            --primary-glow: rgba(0, 255, 0, 0.3);
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --text: #ffffff;
+            --text-muted: #888888;
+            --text-dim: #666666;
+            --border: #1a1a1a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+            flex: 0 1 auto;
+        }
+        
+        .app-logo {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+            color: var(--primary);
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        .app-title {
+            color: var(--primary);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .features {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .spinner {
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 2px solid black;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 18px;
+            background: rgba(0, 0, 0, 0.9);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Footer Logo - Original Position */
+        .footer {
+            text-align: center;
+            padding: 20px 0 10px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 70px;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .pw-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            animation: footerFloat 3s ease-in-out infinite;
+        }
+        
+        .w-small {
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            transform: scaleX(1.2);
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary-glow);
+            line-height: 1;
+        }
+        
+        .p-small {
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-left: -3px;
+            position: relative;
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary-glow);
+            line-height: 1;
+        }
+        
+        .p-small::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+        
+        @keyframes footerFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-logo">📤</div>
+        <h1 class="app-title">Pype</h1>
+        <p class="tagline">Share files instantly using a unique Pype ID</p>
+        <div class="features">No login • No sign-up • No chat</div>
+        <button class="btn" id="continueBtn">
+            <i class="fas fa-play"></i> Continue
+        </button>
+    </div>
+
+    <!-- Peter Wisdom Logo Footer - Original Position -->
+    <div class="footer">
+        <div class="pw-logo">
+            <span class="w-small">W</span>
+            <span class="p-small">P</span>
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered: ', registration);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+    
+    <script>
+        // Generate Pype ID function
+        function generatePypeId() {
+            const chars = '0123456789ABCDEF';
+            let id = '';
+            for (let i = 0; i < 6; i++) {
+                id += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `pype-${id}`;
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.borderLeftColor = type === 'error' ? '#FF4444' : 
+                                                type === 'success' ? '#00CC00' : 
+                                                '#00FF00';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+        
+        // Initialize Pype ID
+        async function initPypeId() {
+            let pypeId = localStorage.getItem('pype_id');
+            
+            if (!pypeId) {
+                pypeId = generatePypeId();
+                localStorage.setItem('pype_id', pypeId);
+                
+                try {
+                    const supabaseUrl = 'https://bjfjotskczpdzukxllwh.supabase.co';
+                    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqZmpvdHNrY3pwZHp1a3hsbHdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDAzNDUsImV4cCI6MjA4NTExNjM0NX0.3O8piQciz9bFyNU10HONNWJdfVxX_TDZrHXPCniXJ70';
+                    
+                    const response = await fetch(`${supabaseUrl}/rest/v1/users`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': supabaseKey,
+                            'Authorization': `Bearer ${supabaseKey}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            id: pypeId,
+                            created_at: new Date().toISOString(),
+                            last_active: new Date().toISOString()
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        console.warn('Could not save to database, using local storage only');
+                    }
+                } catch (error) {
+                    console.warn('Database error:', error.message);
+                }
+            }
+            
+            return pypeId;
+        }
+        
+        async function handleContinue() {
+            const btn = document.getElementById('continueBtn');
+            btn.innerHTML = '<div class="spinner"></div> Creating your Pype ID...';
+            btn.disabled = true;
+            
+            try {
+                await initPypeId();
+                showNotification('Pype ID created! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error:', error);
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error - Click to retry';
+                btn.disabled = false;
+                showNotification('Failed to create Pype ID', 'error');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('continueBtn');
+            btn.addEventListener('click', handleContinue);
+            
+            if (localStorage.getItem('pype_id')) {
+                showNotification('Welcome back! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>

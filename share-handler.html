@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- iOS Specific -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pype">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+    <meta name="theme-color" content="#00FF00">
+    
+    <title>Pype - Receive Shared Files</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00FF00;
+            --primary-glow: rgba(0, 255, 0, 0.3);
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-darker: #050505;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+            --text-dim: #666666;
+            --border: #1a1a1a;
+            --success: #00CC00;
+            --error: #FF4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .share-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        .icon-large {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .file-list {
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .file-item:last-child { border-bottom: none; }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0,255,0,0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .file-details {
+            flex: 1;
+        }
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+        .file-meta {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            background: rgba(0,255,0,0.1);
+            color: var(--primary);
+            border: 1px solid rgba(0,255,0,0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,255,0,0.3);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="share-card">
+            <div class="icon-large">📦</div>
+            <h1>File Received!</h1>
+            <p class="subtitle">Files shared to Pype are ready to send</p>
+            
+            <div id="fileList" class="file-list">
+                <div style="text-align: center; padding: 20px; color: var(--text-dim);">
+                    <i class="fas fa-spinner fa-spin"></i> Processing...
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn" onclick="sendToReceiver()">
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='home.html'">
+                    <i class="fas fa-home"></i> Home
+                </button>
+            </div>
+            
+            <p style="color: var(--text-dim); font-size: 0.8rem; margin-top: 15px;">
+                <i class="fas fa-info-circle"></i> Files will be stored until you send them
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let sharedFiles = [];
+        
+        // Listen for messages from service worker
+        if (navigator.serviceWorker) {
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data.type === 'STORE_FILES') {
+                    sharedFiles = event.data.files;
+                    displayFiles();
+                }
+            });
+            
+            // Request any stored files
+            navigator.serviceWorker.ready.then(registration => {
+                // Send message to service worker to get files
+                const messageChannel = new MessageChannel();
+                registration.active.postMessage({ type: 'GET_FILES' }, [messageChannel.port2]);
+            });
+        }
+        
+        function displayFiles() {
+            const list = document.getElementById('fileList');
+            
+            if (sharedFiles.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-dim); margin-bottom: 10px;"></i>
+                        <p style="color: var(--text-muted);">No files shared yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<h3 style="margin-bottom: 15px;">📎 Shared Files</h3>';
+            
+            sharedFiles.forEach((file, index) => {
+                const fileExt = file.name.split('.').pop().toLowerCase();
+                let fileIcon = 'fa-file';
+                let fileType = 'Document';
+                
+                if (fileExt === 'apk') {
+                    fileIcon = 'fa-android';
+                    fileType = 'Android App';
+                } else if (fileExt === 'ipa') {
+                    fileIcon = 'fa-apple';
+                    fileType = 'iOS App';
+                } else if (['jpg','jpeg','png','gif'].includes(fileExt)) {
+                    fileIcon = 'fa-image';
+                    fileType = 'Image';
+                } else if (['mp4','mov','avi'].includes(fileExt)) {
+                    fileIcon = 'fa-video';
+                    fileType = 'Video';
+                } else if (['pdf'].includes(fileExt)) {
+                    fileIcon = 'fa-file-pdf';
+                    fileType = 'PDF';
+                }
+                
+                html += `
+                    <div class="file-item">
+                        <div class="file-icon">
+                            <i class="fas ${fileIcon}"></i>
+                        </div>
+                        <div class="file-details">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-meta">
+                                <span class="badge">${fileType}</span>
+                                ${formatFileSize(file.size)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html;
+        }
+        
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function sendToReceiver() {
+            if (sharedFiles.length === 0) {
+                showNotification('No files to send', 'error');
+                return;
+            }
+            
+            const receiverId = prompt('Enter receiver Pype ID:');
+            if (receiverId && receiverId.match(/^pype-[0-9A-F]{6}$/i)) {
+                // Store file info in localStorage for send.html to pick up
+                localStorage.setItem('pendingFiles', JSON.stringify(sharedFiles));
+                window.location.href = `send.html?receiver=${receiverId}&fromShare=true`;
+            } else if (receiverId) {
+                showNotification('Invalid Pype ID format', 'error');
+            }
+        }
+        
+        function showNotification(message, type) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.style.borderLeftColor = type === 'success' ? '#00CC00' : '#FF4444';
+            notif.innerHTML = `${type === 'success' ? '✅' : '❌'} ${message}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+        
+        // Auto-load from localStorage if coming back
+        window.addEventListener('load', () => {
+            const stored = localStorage.getItem('pendingFiles');
+            if (stored) {
+                sharedFiles = JSON.parse(stored);
+                displayFiles();
+            }
+        });
+    </script>
+</body>
+</html>

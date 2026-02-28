@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Pype Connection</title>
+</head>
+<body>
+    <h1>Testing Pype Setup</h1>
+    
+    <button onclick="testSupabase()">Test Supabase</button>
+    <button onclick="testBackblaze()">Test Backblaze</button>
+    
+    <div id="result" style="margin-top: 20px; padding: 10px; background: #f0f0f0; min-height: 100px;"></div>
+    
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+        
+        // Your credentials
+        const supabaseUrl = 'https://bjfjotskczpdzukxllwh.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqZmpvdHNrY3pwZHp1a3hsbHdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDAzNDUsImV4cCI6MjA4NTExNjM0NX0.3O8piQciz9bFyNU10HONNWJdfVxX_TDZrHXPCniXJ70';
+        
+        const supabase = createClient(supabaseUrl, supabaseKey);
+        
+        async function testSupabase() {
+            document.getElementById('result').innerHTML = 'Testing Supabase connection...';
+            
+            try {
+                // Test 1: Check if we can connect
+                const { data: testData, error: testError } = await supabase
+                    .from('users')
+                    .select('count', { count: 'exact', head: true });
+                
+                if (testError) {
+                    document.getElementById('result').innerHTML = `
+                        <strong>❌ Supabase Error:</strong><br>
+                        Message: ${testError.message}<br>
+                        Code: ${testError.code || 'N/A'}<br>
+                        Details: ${testError.details || 'N/A'}
+                    `;
+                    return;
+                }
+                
+                // Test 2: Try to insert a test user
+                const testId = 'test-' + Date.now();
+                const { error: insertError } = await supabase
+                    .from('users')
+                    .insert([{
+                        id: testId,
+                        created_at: new Date().toISOString()
+                    }]);
+                
+                if (insertError) {
+                    document.getElementById('result').innerHTML = `
+                        <strong>⚠️ Can read but cannot write:</strong><br>
+                        ${insertError.message}<br><br>
+                        This might be a RLS (Row Level Security) issue.
+                    `;
+                } else {
+                    // Test 3: Try to read it back
+                    const { data: readData } = await supabase
+                        .from('users')
+                        .select('*')
+                        .eq('id', testId)
+                        .single();
+                    
+                    if (readData) {
+                        document.getElementById('result').innerHTML = `
+                            <strong>✅ Supabase Working Perfectly!</strong><br>
+                            • Can connect ✓<br>
+                            • Can write to database ✓<br>
+                            • Can read from database ✓<br><br>
+                            Test ID created: ${testId}
+                        `;
+                    } else {
+                        document.getElementById('result').innerHTML = `
+                            <strong>⚠️ Can write but cannot read back:</strong><br>
+                            RLS might be blocking reads.
+                        `;
+                    }
+                }
+                
+            } catch (err) {
+                document.getElementById('result').innerHTML = `
+                    <strong>❌ Connection Failed:</strong><br>
+                    ${err.message}
+                `;
+            }
+        }
+        
+        async function testBackblaze() {
+            document.getElementById('result').innerHTML = 'Testing Backblaze connection...';
+            
+            try {
+                const response = await fetch('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', {
+                    headers: {
+                        'Authorization': 'Basic ' + btoa('0043beb04b5e69a0000000001:K004tzdoohSaxd0WWbiJCNWIfQT1F2I')
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('result').innerHTML = `
+                        <strong>✅ Backblaze Working!</strong><br>
+                        • Account ID: ${data.accountId}<br>
+                        • API URL: ${data.apiUrl}<br>
+                        • Download URL: ${data.downloadUrl}
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `
+                        <strong>❌ Backblaze Failed:</strong><br>
+                        Status: ${response.status}<br>
+                        Check your credentials.
+                    `;
+                }
+            } catch (err) {
+                document.getElementById('result').innerHTML = `
+                    <strong>❌ Backblaze Error:</strong><br>
+                    ${err.message}
+                `;
+            }
+        }
+        
+        window.testSupabase = testSupabase;
+        window.testBackblaze = testBackblaze;
+    </script>
+</body>
+</html>

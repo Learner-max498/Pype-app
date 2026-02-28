@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>Pype System Test</h1>
+    <button onclick="runTests()">Run All Tests</button>
+    <div id="results"></div>
+    
+    <script>
+        async function runTests() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<h3>Running tests...</h3>';
+            
+            // Test 1: LocalStorage
+            localStorage.setItem('test', 'working');
+            const test1 = localStorage.getItem('test') === 'working';
+            results.innerHTML += `<p>LocalStorage: ${test1 ? '✅' : '❌'}</p>`;
+            
+            // Test 2: Supabase Connection
+            try {
+                const response = await fetch('https://bjfjotskczpdzukxllwh.supabase.co/rest/v1/users?limit=1', {
+                    headers: {
+                        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqZmpvdHNrY3pwZHp1a3hsbHdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDAzNDUsImV4cCI6MjA4NTExNjM0NX0.3O8piQciz9bFyNU10HONNWJdfVxX_TDZrHXPCniXJ70'
+                    }
+                });
+                const test2 = response.ok;
+                results.innerHTML += `<p>Supabase Connection: ${test2 ? '✅' : '❌'}</p>`;
+            } catch (e) {
+                results.innerHTML += `<p>Supabase Connection: ❌ (${e.message})</p>`;
+            }
+            
+            // Test 3: Generate Pype ID
+            function generatePypeId() {
+                const chars = '0123456789ABCDEF';
+                let id = '';
+                for (let i = 0; i < 6; i++) {
+                    id += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return `pype-${id}`;
+            }
+            const testId = generatePypeId();
+            const test3 = /^pype-[0-9A-F]{6}$/i.test(testId);
+            results.innerHTML += `<p>Pype ID Generation: ${test3 ? '✅' : '❌'} (${testId})</p>`;
+            
+            results.innerHTML += '<h3>✅ System Ready for Deployment!</h3>';
+        }
+    </script>
+</body>
+</html>

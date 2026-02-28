@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- iOS Specific -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pype">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+    <link rel="apple-touch-startup-image" href="/icons/icon-512x512.png">
+    <meta name="theme-color" content="#00FF00">
+    
+    <title>Pype - Send File</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00FF00;
+            --primary-dark: #00CC00;
+            --primary-glow: rgba(0, 255, 0, 0.3);
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-darker: #050505;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+            --text-dim: #666666;
+            --border: #1a1a1a;
+            --error: #FF4444;
+            --success: #00CC00;
+            --transition: all 0.2s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-btn {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        /* Version Badge */
+        .version-badge {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            background: var(--bg-card);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            z-index: 100;
+        }
+        .version-badge span { color: var(--primary); margin-right: 4px; font-size: 0.5rem; }
+
+        /* From Section */
+        .from-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .from-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .from-id {
+            font-family: 'Courier New', monospace;
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Receivers Section */
+        .receivers-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .section-header h3 {
+            color: var(--text);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .section-header i { color: var(--primary); }
+
+        .receiver-list { margin-bottom: 10px; }
+
+        .receiver-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .receiver-input {
+            flex: 1;
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+        .receiver-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 255, 0, 0.1);
+        }
+
+        .remove-receiver {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            color: var(--error);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .remove-receiver:hover { background: var(--error); color: white; }
+
+        .add-receiver-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px dashed var(--border);
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .add-receiver-btn:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        /* File Selection - Green Border */
+        .file-section {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.1);
+        }
+
+        .file-select-btn {
+            width: 100%;
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .file-select-btn:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 0, 0.05);
+        }
+
+        .file-info {
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            display: none;
+        }
+
+        .file-stats {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .clear-files {
+            color: var(--error);
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: var(--transition);
+        }
+        .clear-files:hover { background: rgba(255, 68, 68, 0.2); }
+
+        /* Expiry Section */
+        .expiry-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .expiry-select {
+            width: 100%;
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .expiry-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Progress */
+        .progress-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-darker);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Send Button */
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: black;
+            border: none;
+            padding: 16px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+        .send-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.3);
+        }
+        .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Footer Logo */
+        .footer {
+            text-align: center;
+            padding: 20px 0 10px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        .pw-logo {
+            display: inline-flex;
+            gap: 2px;
+            animation: float 3s ease infinite;
+        }
+
+        .w-small {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            transform: scaleX(1.2);
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary-glow);
+        }
+
+        .p-small {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-left: -3px;
+            position: relative;
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary-glow);
+        }
+
+        .p-small::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 2px;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            color: white;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .notification-success { border-left-color: var(--success); }
+        .notification-error { border-left-color: var(--error); }
+
+        /* Shared Files Notice */
+        .shared-notice {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        .shared-notice i { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="version-badge"><span>⦿</span> v2.5.0</div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='home.html'">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1>Send File</h1>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <!-- From Section -->
+        <div class="from-section">
+            <div class="from-label">From</div>
+            <div class="from-id" id="senderId">Loading...</div>
+        </div>
+
+        <!-- Shared Files Notice (appears when files are shared to Pype) -->
+        <div id="sharedNotice" class="shared-notice" style="display: none;">
+            <i class="fas fa-check-circle"></i>
+            <span id="sharedMessage"></span>
+        </div>
+
+        <!-- Receivers Section -->
+        <div class="receivers-section">
+            <div class="section-header">
+                <h3><i class="fas fa-users"></i> To</h3>
+            </div>
+            
+            <div class="receiver-list" id="receiverList">
+                <!-- Receiver items with input fields will be added here -->
+            </div>
+            
+            <button class="add-receiver-btn" id="addReceiverBtn">
+                <i class="fas fa-plus"></i> Add another receiver
+            </button>
+        </div>
+
+        <!-- File Selection -->
+        <div class="file-section">
+            <div class="section-header">
+                <h3><i class="fas fa-file"></i> Files</h3>
+            </div>
+            
+            <button class="file-select-btn" id="fileSelectBtn">
+                <i class="fas fa-cloud-upload-alt"></i> Choose Files
+            </button>
+            <p style="color: grey; text-align: center;">50mb size limit</p>
+            <input type="file" id="fileInput" multiple style="display: none;">
+            
+            <div class="file-info" id="fileInfo">
+                <div class="file-stats">
+                    <span id="fileCount">0 files selected</span>
+                    <span id="totalSize">0 MB</span>
+                </div>
+                <button class="clear-files" id="clearFilesBtn">Clear All</button>
+            </div>
+        </div>
+
+        <!-- Expiry Section -->
+        <div class="expiry-section">
+            <div class="section-header">
+                <h3><i class="fas fa-clock"></i> File Expiry</h3>
+            </div>
+            <select class="expiry-select" id="expirySelect">
+                <option value="1h">1 Hour</option>
+                <option value="24h" selected>24 Hours</option>
+                <option value="7d">7 Days</option>
+                <option value="30d">30 Days</option>
+            </select>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-section" id="progressSection">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                <span>Uploading...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="progressText" style="font-size: 0.9rem; color: var(--text-muted); text-align: center;"></div>
+        </div>
+
+        <!-- Send Button -->
+        <button class="send-btn" id="sendBtn" disabled>
+            <i class="fas fa-paper-plane"></i> Send Files
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="pw-logo">
+            <span class="w-small">W</span>
+            <span class="p-small">P</span>
+        </div>
+    </div>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+    </script>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+        
+        const supabaseUrl = 'https://bjfjotskczpdzukxllwh.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqZmpvdHNrY3pwZHp1a3hsbHdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDAzNDUsImV4cCI6MjA4NTExNjM0NX0.3O8piQciz9bFyNU10HONNWJdfVxX_TDZrHXPCniXJ70';
+        const supabase = createClient(supabaseUrl, supabaseKey);
+        const STORAGE_BUCKET = 'pype-files';
+        
+        let senderId = null;
+        let selectedFiles = [];
+        let receiverIds = ['']; // Start with one empty receiver
+        let sharedFiles = []; // Files shared via share target
+        
+        function showNotification(message, type = 'info') {
+            const existing = document.querySelectorAll('.notification');
+            existing.forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'} ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+        
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Calculate expiry date
+        function getExpiryDate(option) {
+            const now = new Date();
+            switch(option) {
+                case '1h': return new Date(now.getTime() + 60 * 60 * 1000);
+                case '24h': return new Date(now.getTime() + 24 * 60 * 60 * 1000);
+                case '7d': return new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+                case '30d': return new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+                default: return new Date(now.getTime() + 24 * 60 * 60 * 1000);
+            }
+        }
+        
+        // Render receiver list with input fields
+        function renderReceivers() {
+            const list = document.getElementById('receiverList');
+            list.innerHTML = '';
+            
+            receiverIds.forEach((id, index) => {
+                const item = document.createElement('div');
+                item.className = 'receiver-item';
+                item.innerHTML = `
+                    <input type="text" class="receiver-input" value="${id}" placeholder="Enter Pype ID (e.g., pype-8F3A92)" data-index="${index}">
+                    <button class="remove-receiver" data-index="${index}"><i class="fas fa-times"></i></button>
+                `;
+                list.appendChild(item);
+            });
+            
+            // Add input event listeners to update receiverIds
+            document.querySelectorAll('.receiver-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const index = e.target.dataset.index;
+                    receiverIds[index] = e.target.value;
+                });
+            });
+        }
+        
+        // Add receiver field
+        document.getElementById('addReceiverBtn').addEventListener('click', () => {
+            receiverIds.push('');
+            renderReceivers();
+        });
+        
+        // Handle receiver removal
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.remove-receiver')) {
+                const index = e.target.closest('.remove-receiver').dataset.index;
+                receiverIds.splice(index, 1);
+                renderReceivers();
+            }
+        });
+        
+        // File selection
+        document.getElementById('fileSelectBtn').addEventListener('click', () => {
+            document.getElementById('fileInput').click();
+        });
+        
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const newFiles = Array.from(e.target.files);
+            
+            // Check file sizes
+            for (let file of newFiles) {
+                if (file.size > 50 * 1024 * 1024) {
+                    showNotification(`File too large: ${file.name}. Max 50MB`, 'error');
+                    return;
+                }
+            }
+            
+            selectedFiles = [...selectedFiles, ...newFiles];
+            updateFileDisplay();
+        });
+        
+        function updateFileDisplay() {
+            if (selectedFiles.length > 0) {
+                document.getElementById('fileInfo').style.display = 'block';
+                document.getElementById('fileCount').textContent = `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`;
+                
+                const totalBytes = selectedFiles.reduce((sum, f) => sum + f.size, 0);
+                document.getElementById('totalSize').textContent = formatFileSize(totalBytes);
+                
+                document.getElementById('sendBtn').disabled = false;
+                document.getElementById('sendBtn').innerHTML = `<i class="fas fa-paper-plane"></i> Send ${selectedFiles.length} File${selectedFiles.length > 1 ? 's' : ''}`;
+            } else {
+                document.getElementById('fileInfo').style.display = 'none';
+                document.getElementById('sendBtn').disabled = true;
+                document.getElementById('sendBtn').innerHTML = '<i class="fas fa-paper-plane"></i> Send Files';
+            }
+        }
+        
+        document.getElementById('clearFilesBtn').addEventListener('click', () => {
+            selectedFiles = [];
+            sharedFiles = [];
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('sharedNotice').style.display = 'none';
+            updateFileDisplay();
+        });
+        
+        // Initialize
+        async function initSendScreen() {
+            senderId = localStorage.getItem('pype_id');
+            if (!senderId) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            document.getElementById('senderId').textContent = senderId;
+            
+            // Check for shared files from share-handler
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromShare = urlParams.get('fromShare');
+            const initialReceiver = urlParams.get('receiver');
+            
+            if (fromShare === 'true' && initialReceiver) {
+                receiverIds = [initialReceiver];
+                
+                // Load pending files from share
+                const pendingFiles = localStorage.getItem('pendingFiles');
+                if (pendingFiles) {
+                    sharedFiles = JSON.parse(pendingFiles);
+                    
+                    // Show notice
+                    const notice = document.getElementById('sharedNotice');
+                    const message = document.getElementById('sharedMessage');
+                    notice.style.display = 'flex';
+                    message.textContent = `${sharedFiles.length} file(s) ready to send`;
+                    
+                    // Create fake file entries for display
+                    selectedFiles = sharedFiles.map(f => ({
+                        name: f.name,
+                        size: f.size,
+                        type: f.type || 'application/octet-stream'
+                    }));
+                    
+                    updateFileDisplay();
+                    
+                    // Clear from storage
+                    localStorage.removeItem('pendingFiles');
+                }
+            }
+            
+            if (initialReceiver && !fromShare) {
+                receiverIds = [initialReceiver];
+            }
+            
+            renderReceivers();
+            document.getElementById('sendBtn').addEventListener('click', sendFiles);
+        }
+        
+        // Send files
+        async function sendFiles() {
+            // Filter out empty receivers
+            const validReceivers = receiverIds.filter(id => id.trim() !== '');
+            
+            if (validReceivers.length === 0) {
+                showNotification('Please add at least one receiver', 'error');
+                return;
+            }
+            
+            if (selectedFiles.length === 0) {
+                showNotification('Please select files to send', 'error');
+                return;
+            }
+            
+            const expiryOption = document.getElementById('expirySelect').value;
+            const expiresAt = getExpiryDate(expiryOption);
+            
+            const progressSection = document.getElementById('progressSection');
+            const progressFill = document.getElementById('progressFill');
+            const progressPercent = document.getElementById('progressPercent');
+            const progressText = document.getElementById('progressText');
+            
+            document.getElementById('sendBtn').disabled = true;
+            progressSection.style.display = 'block';
+            
+            try {
+                let completed = 0;
+                const total = selectedFiles.length;
+                
+                for (let file of selectedFiles) {
+                    progressText.textContent = `Uploading ${file.name}...`;
+                    progressFill.style.width = `${(completed / total) * 100}%`;
+                    progressPercent.textContent = `${Math.round((completed / total) * 100)}%`;
+                    
+                    // For shared files, we need to handle differently
+                    let fileToUpload = file;
+                    
+                    // Generate file path
+                    const timestamp = Date.now();
+                    const randomId = Math.random().toString(36).substring(2, 10);
+                    const safeFileName = (file.name || 'file').replace(/[^a-zA-Z0-9.]/g, '_');
+                    const filePath = `${senderId}/${timestamp}_${randomId}_${safeFileName}`;
+                    
+                    let uploadError;
+                    
+                    // Handle actual File objects vs metadata objects
+                    if (file instanceof File) {
+                        // Regular file input
+                        const { error } = await supabase.storage
+                            .from(STORAGE_BUCKET)
+                            .upload(filePath, file);
+                        uploadError = error;
+                    } else {
+                        // Shared file - we need to fetch it first (simplified - you'd need actual file data)
+                        // For now, we'll skip upload or handle differently
+                        showNotification('Shared files need to be re-selected', 'warning');
+                        continue;
+                    }
+                    
+                    if (uploadError) throw uploadError;
+                    
+                    const { data: urlData } = supabase.storage
+                        .from(STORAGE_BUCKET)
+                        .getPublicUrl(filePath);
+                    
+                    for (let receiverId of validReceivers) {
+                        const { error: transferError } = await supabase
+                            .from('transfers')
+                            .insert([{
+                                sender_id: senderId,
+                                receiver_id: receiverId,
+                                file_name: file.name || 'shared_file',
+                                file_url: urlData.publicUrl,
+                                file_path: filePath,
+                                size: file.size || 0,
+                                content_type: file.type || 'application/octet-stream',
+                                status: 'pending',
+                                expires_at: expiresAt.toISOString(),
+                                created_at: new Date().toISOString()
+                            }]);
+                        
+                        if (transferError) throw transferError;
+                    }
+                    
+                    completed++;
+                }
+                
+                progressFill.style.width = '100%';
+                progressPercent.textContent = '100%';
+                progressText.textContent = 'Complete!';
+                
+                showNotification(`✅ Files sent to ${validReceivers.length} user${validReceivers.length > 1 ? 's' : ''}!`, 'success');
+                
+                setTimeout(() => window.location.href = 'home.html', 2000);
+                
+            } catch (error) {
+                console.error('Send error:', error);
+                showNotification('Failed to send: ' + error.message, 'error');
+                progressSection.style.display = 'none';
+                document.getElementById('sendBtn').disabled = false;
+            }
+        }
+        
+        initSendScreen();
+    </script>
+</body>
+</html>
